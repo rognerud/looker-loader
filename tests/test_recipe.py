@@ -1,13 +1,9 @@
 from looker_loader.cli import Cli
-from tests.fixtures.bigquery import bigquery_schema_1
-from looker_loader.models.looker import Looker, LookerDim
-from rich import print
-cli = Cli()
-cli._load_recipe("tests/fixtures/basic")
 
 
-def test_cli():
-    """Test the CLI"""
+def test_cli(monkeypatch):
+    """The CLI loads the recipe from a folder"""
+    monkeypatch.setattr("sys.argv", ["looker_loader"])
     cli = Cli()
     cli._load_recipe("tests/fixtures/basic")
-    assert cli.recipe != None
+    assert cli.recipe is not None

@@ -1,0 +1,1887 @@
+{
+ "creationTime": "2026-11-25T09:13:49.378014Z",
+ "edgeTables": [
+  {
+   "dataSourceTable": {
+    "datasetId": "newsroom_dev",
+    "projectId": "tv2-personal-gisle-rognerud",
+    "tableId": "saga_instance"
+   },
+   "destinationNodeReference": {
+    "edgeTableColumns": [
+     "saga_instance_id"
+    ],
+    "nodeTable": "SagaInstance",
+    "nodeTableColumns": [
+     "saga_instance_id"
+    ]
+   },
+   "keyColumns": [
+    "saga_instance_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A Saga story has this instance. Stored on saga_instance (saga_story_id)."
+     },
+     "label": "HAS_INSTANCE"
+    }
+   ],
+   "name": "HAS_INSTANCE",
+   "sourceNodeReference": {
+    "edgeTableColumns": [
+     "saga_story_id"
+    ],
+    "nodeTable": "SagaStory",
+    "nodeTableColumns": [
+     "saga_story_id"
+    ]
+   }
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "newsroom_dev",
+    "projectId": "tv2-personal-gisle-rognerud",
+    "tableId": "saga_instance"
+   },
+   "destinationNodeReference": {
+    "edgeTableColumns": [
+     "cam_article_tv2_id"
+    ],
+    "nodeTable": "Article",
+    "nodeTableColumns": [
+     "external_id"
+    ]
+   },
+   "keyColumns": [
+    "saga_instance_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A Saga instance was published as this article: the instance's CAM_ARTICLE id is the article's external_id. Stored on saga_instance."
+     },
+     "label": "PUBLISHED_AS"
+    }
+   ],
+   "name": "PUBLISHED_AS",
+   "sourceNodeReference": {
+    "edgeTableColumns": [
+     "saga_instance_id"
+    ],
+    "nodeTable": "SagaInstance",
+    "nodeTableColumns": [
+     "saga_instance_id"
+    ]
+   }
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "newsroom_dev",
+    "projectId": "tv2-personal-gisle-rognerud",
+    "tableId": "saga_instance"
+   },
+   "destinationNodeReference": {
+    "edgeTableColumns": [
+     "asset_tv2_id"
+    ],
+    "nodeTable": "Asset",
+    "nodeTableColumns": [
+     "tv2_id"
+    ]
+   },
+   "keyColumns": [
+    "saga_instance_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A Saga instance's TV 2 asset (its COP_ASSET). Stored on saga_instance."
+     },
+     "label": "INSTANCE_ASSET"
+    }
+   ],
+   "name": "INSTANCE_ASSET",
+   "sourceNodeReference": {
+    "edgeTableColumns": [
+     "saga_instance_id"
+    ],
+    "nodeTable": "SagaInstance",
+    "nodeTableColumns": [
+     "saga_instance_id"
+    ]
+   }
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "all_marts_viewing_v2",
+    "projectId": "tv2-team-ispa",
+    "tableId": "obt_runlog_extended_viewing_v1"
+   },
+   "destinationNodeReference": {
+    "edgeTableColumns": [
+     "runlog_id"
+    ],
+    "nodeTable": "RunlogSegment",
+    "nodeTableColumns": [
+     "runlog_id"
+    ]
+   },
+   "keyColumns": [
+    "runlog_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A Saga instance's asset was transmitted in this runlog segment. Stored on the runlog OBT (91 GB): filter the RunlogSegment on transmission_tv_date."
+     },
+     "label": "TRANSMITTED_AS"
+    }
+   ],
+   "name": "TRANSMITTED_AS",
+   "sourceNodeReference": {
+    "edgeTableColumns": [
+     "asset_tv2_id"
+    ],
+    "nodeTable": "SagaInstance",
+    "nodeTableColumns": [
+     "asset_tv2_id"
+    ]
+   }
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "newsroom_dev",
+    "projectId": "tv2-personal-gisle-rognerud",
+    "tableId": "article_metrics_daily"
+   },
+   "destinationNodeReference": {
+    "edgeTableColumns": [
+     "measure_date",
+     "article_key"
+    ],
+    "nodeTable": "ArticleDailyMetrics",
+    "nodeTableColumns": [
+     "measure_date",
+     "article_key"
+    ]
+   },
+   "keyColumns": [
+    "measure_date",
+    "article_key"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "An article's reading metrics for one day. Stored on article_metrics_daily (last 7 days): filter on measure_date."
+     },
+     "label": "HAS_DAILY_METRICS"
+    }
+   ],
+   "name": "HAS_DAILY_METRICS",
+   "sourceNodeReference": {
+    "edgeTableColumns": [
+     "article_key"
+    ],
+    "nodeTable": "Article",
+    "nodeTableColumns": [
+     "article_key"
+    ]
+   }
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "dbt_prod",
+    "projectId": "tv2-analyseplattform",
+    "tableId": "tr_fct_play_viewing_session_nested_v2"
+   },
+   "destinationNodeReference": {
+    "edgeTableColumns": [
+     "derived_asset_tv2_id"
+    ],
+    "nodeTable": "Asset",
+    "nodeTableColumns": [
+     "tv2_id"
+    ]
+   },
+   "keyColumns": [
+    "primary_key"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A TV 2 Play viewing was of this asset (its derived_asset_tv2_id: the program or clip, else the live channel). Stored on the Play viewing fact (2.2 TB): always filter the PlayViewing on measure_date."
+     },
+     "label": "VIEWING_OF"
+    }
+   ],
+   "name": "VIEWING_OF",
+   "sourceNodeReference": {
+    "edgeTableColumns": [
+     "primary_key"
+    ],
+    "nodeTable": "PlayViewing",
+    "nodeTableColumns": [
+     "primary_key"
+    ]
+   }
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "all_marts_viewing_v2",
+    "projectId": "tv2-team-ispa",
+    "tableId": "obt_runlog_extended_viewing_v1"
+   },
+   "destinationNodeReference": {
+    "edgeTableColumns": [
+     "asset_tv2_id"
+    ],
+    "nodeTable": "Asset",
+    "nodeTableColumns": [
+     "tv2_id"
+    ]
+   },
+   "keyColumns": [
+    "runlog_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A runlog segment transmitted this asset. Stored on the runlog OBT (91 GB): filter the RunlogSegment on transmission_tv_date."
+     },
+     "label": "TRANSMISSION_OF"
+    }
+   ],
+   "name": "TRANSMISSION_OF",
+   "sourceNodeReference": {
+    "edgeTableColumns": [
+     "runlog_id"
+    ],
+    "nodeTable": "RunlogSegment",
+    "nodeTableColumns": [
+     "runlog_id"
+    ]
+   }
+  }
+ ],
+ "etag": "u6o0tCowRv3VpRKtXgg5Rg==",
+ "lastModifiedTime": "2026-11-25T09:13:49.378014Z",
+ "nodeTables": [
+  {
+   "dataSourceTable": {
+    "datasetId": "newsroom_dev",
+    "projectId": "tv2-personal-gisle-rognerud",
+    "tableId": "saga_story"
+   },
+   "keyColumns": [
+    "saga_story_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A Saga story (newsroom planning): one per story. From saga_story, sample data (a handful of rows); no filter needed."
+     },
+     "label": "SagaStory",
+     "properties": [
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "saga_story_id",
+       "info": {
+        "description": "Saga story id."
+       },
+       "name": "saga_story_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "title",
+       "info": {
+        "description": "Story title (may be a working title)."
+       },
+       "name": "title"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "updated_at",
+       "info": {
+        "description": "`updated_ts` as a TIMESTAMP."
+       },
+       "name": "updated_at"
+      },
+      {
+       "dataType": {
+        "structType": {
+         "fields": [
+          {
+           "name": "member_id",
+           "type": {
+            "typeKind": "STRING"
+           }
+          },
+          {
+           "name": "type",
+           "type": {
+            "typeKind": "STRING"
+           }
+          }
+         ]
+        },
+        "typeKind": "STRUCT"
+       },
+       "expression": "assigned_members",
+       "info": {
+        "description": "STRUCT<member_id, type> of the assigned member; NULL when unassigned."
+       },
+       "name": "assigned_members"
+      }
+     ]
+    }
+   ],
+   "name": "SagaStory"
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "newsroom_dev",
+    "projectId": "tv2-personal-gisle-rognerud",
+    "tableId": "saga_instance"
+   },
+   "keyColumns": [
+    "saga_instance_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A Saga instance: one platform version of a story (e.g. web article, TV item). From saga_instance, sample data (a handful of rows); no filter needed. Links to its article (CAM_ARTICLE) and its TV 2 asset (COP_ASSET)."
+     },
+     "label": "SagaInstance",
+     "properties": [
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "saga_instance_id",
+       "info": {
+        "description": "Saga instance id."
+       },
+       "name": "saga_instance_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "title",
+       "info": {
+        "description": "Instance title."
+       },
+       "name": "title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "platform",
+       "info": {
+        "description": "Output platform, e.g. CMS or LINEAR."
+       },
+       "name": "platform"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "updated_at",
+       "info": {
+        "description": "`updated_ts` as a TIMESTAMP."
+       },
+       "name": "updated_at"
+      },
+      {
+       "dataType": {
+        "structType": {
+         "fields": [
+          {
+           "name": "member_id",
+           "type": {
+            "typeKind": "STRING"
+           }
+          },
+          {
+           "name": "type",
+           "type": {
+            "typeKind": "STRING"
+           }
+          }
+         ]
+        },
+        "typeKind": "STRUCT"
+       },
+       "expression": "assigned_members",
+       "info": {
+        "description": "STRUCT<member_id, type> of the assigned member; NULL when unassigned."
+       },
+       "name": "assigned_members"
+      },
+      {
+       "dataType": {
+        "arrayElementType": {
+         "structType": {
+          "fields": [
+           {
+            "name": "kind",
+            "type": {
+             "typeKind": "STRING"
+            }
+           },
+           {
+            "name": "tv2_id",
+            "type": {
+             "typeKind": "STRING"
+            }
+           }
+          ]
+         },
+         "typeKind": "STRUCT"
+        },
+        "typeKind": "ARRAY"
+       },
+       "expression": "related_tv2_entities",
+       "info": {
+        "description": "ARRAY<STRUCT<kind, tv2_id>> of linked TV 2 entities as sent by Saga (e.g. CAM_ARTICLE, COP_ASSET), plus one RUNDOWN entry per rundown the instance is in (ready or preparing list), whose tv2_id is the Saga rundown id."
+       },
+       "name": "related_tv2_entities"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "asset_tv2_id",
+       "info": {
+        "description": "TV 2 id of the instance's COP_ASSET in `related_tv2_entities` (`cop_asset_...`), NULL when it has none. At most one per instance (tested)."
+       },
+       "name": "asset_tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "cam_article_tv2_id",
+       "info": {
+        "description": "TV 2 id of the instance's CAM_ARTICLE in `related_tv2_entities` (`cam_article_...`), NULL when it has none. At most one per instance (tested). Core articles from CAM carry it as `external_id`."
+       },
+       "name": "cam_article_tv2_id"
+      }
+     ]
+    }
+   ],
+   "name": "SagaInstance"
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "all_marts_viewing_v2",
+    "projectId": "tv2-team-ispa",
+    "tableId": "obt_runlog_extended_viewing_v1"
+   },
+   "keyColumns": [
+    "runlog_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "One segment of a linear TV transmission (what ran when, on which station) with its viewing (TMIN, PUT): one per `runlog_id`. From the runlog OBT obt_runlog_extended_viewing_v1: about 91M rows, 91 GB, partitioned by month on transmission_tv_date, clustered on runlog_segment_event_type_name. Always filter on transmission_tv_date (a date range)."
+     },
+     "label": "RunlogSegment",
+     "properties": [
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "runlog_id",
+       "info": {
+        "description": "Hashed key of transmission_tv_date, station_id and the segment start. Node key of RunlogSegment in newsroom_graph."
+       },
+       "name": "runlog_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "runlog_tv2_id",
+       "name": "runlog_tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "asset_tv2_id",
+       "info": {
+        "description": "TV 2 id of the transmitted asset (`cop_asset_...`). Expected to match the COP_ASSET `tv2_id` in Saga rundowns' `related_tv2_entities`."
+       },
+       "name": "asset_tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "DATE"
+       },
+       "expression": "transmission_tv_date",
+       "info": {
+        "description": "TV date of the transmission. Partition column (monthly) of a 91 GB table: always filter on it, with a date range."
+       },
+       "name": "transmission_tv_date"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "station_id",
+       "name": "station_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "station_name",
+       "name": "station_name"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "media_company_name",
+       "name": "media_company_name"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "runlog_segment_started_at",
+       "name": "runlog_segment_started_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "runlog_segment_ended_at",
+       "name": "runlog_segment_ended_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "runlog_segment_duration_seconds",
+       "name": "runlog_segment_duration_seconds"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "runlog_segment_is_rerun",
+       "name": "runlog_segment_is_rerun"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "runlog_segment_event_type_name",
+       "name": "runlog_segment_event_type_name"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_program_group",
+       "name": "is_program_group"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_break_group",
+       "name": "is_break_group"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "runlog_group_tv2_id",
+       "name": "runlog_group_tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "runlog_group_started_at",
+       "name": "runlog_group_started_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "runlog_group_ended_at",
+       "name": "runlog_group_ended_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "linear_asset_run_number",
+       "name": "linear_asset_run_number"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_first_transmission_of_aggregate_content_id",
+       "name": "is_first_transmission_of_aggregate_content_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "runlog_metrics_struct.tmin_10_79",
+       "name": "tmin_10_79"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "runlog_metrics_struct.tmin_20_49",
+       "name": "tmin_20_49"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "runlog_metrics_struct.gross_tmin_10_79",
+       "name": "gross_tmin_10_79"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "runlog_metrics_struct.tmin_10_79_online",
+       "name": "tmin_10_79_online"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "runlog_metrics_struct.put_10_79",
+       "name": "put_10_79"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "runlog_metrics_struct.put_20_49",
+       "name": "put_20_49"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(tmin_10_79)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total viewing in thousand minutes, ages 10-79, over the matched runlog segments. PUT is a rating, not additive, so it has no measure."
+       },
+       "name": "total_tmin_10_79"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(tmin_20_49)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total viewing in thousand minutes, ages 20-49, over the matched runlog segments."
+       },
+       "name": "total_tmin_20_49"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(gross_tmin_10_79)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total gross viewing in thousand minutes, ages 10-79, over the matched runlog segments."
+       },
+       "name": "total_gross_tmin_10_79"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(tmin_10_79_online)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total online viewing in thousand minutes, ages 10-79, over the matched runlog segments."
+       },
+       "name": "total_tmin_10_79_online"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sum(runlog_segment_duration_seconds)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total transmitted duration in seconds (sum of runlog_segment_duration_seconds) over the matched runlog segments."
+       },
+       "name": "total_transmitted_seconds"
+      }
+     ]
+    }
+   ],
+   "name": "RunlogSegment"
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "tvov",
+    "projectId": "tv2-team-ispa-exposure",
+    "tableId": "obt_asset_metadata_extended_viewing_v1"
+   },
+   "keyColumns": [
+    "tv2_id"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A TV 2 asset (episode, season, series, movie, clip, live channel, ...) with metadata and viewing totals: one per `tv2_id` (`cop_asset_...`). From the Asset OBT obt_asset_metadata_extended_viewing_v1: about 2.4M rows, 28 GB, not partitioned, clustered on tv2_id, content_type, d_program_series_or_asset, season_number. Filter or match on tv2_id (cheap), else on content_type; a scan without one reads every row."
+     },
+     "label": "Asset",
+     "properties": [
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "tv2_id",
+       "info": {
+        "description": "TV 2 id of the asset (`cop_asset_...` and other kinds). Node key of Asset in newsroom_graph, and the table's first clustering column: filter or match on it. Matches the runlog OBT's `asset_tv2_id` and Saga rundowns' COP_ASSET tv2 ids."
+       },
+       "name": "tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "season_tv2_id",
+       "name": "season_tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "series_tv2_id",
+       "name": "series_tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "gpid",
+       "name": "gpid"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "idec",
+       "name": "idec"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "content_type",
+       "name": "content_type"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "d_content_type_group",
+       "name": "d_content_type_group"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "title",
+       "name": "title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "episode_title",
+       "name": "episode_title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "compound_title",
+       "name": "compound_title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "season_title",
+       "name": "season_title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "series_title",
+       "name": "series_title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "d_program_title",
+       "name": "d_program_title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "d_asset_title",
+       "name": "d_asset_title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "d_program_series_or_asset",
+       "name": "d_program_series_or_asset"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "season_number",
+       "name": "season_number"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "episode_number",
+       "name": "episode_number"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "production_year",
+       "name": "production_year"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "duration_seconds",
+       "info": {
+        "description": "Duration of the asset in seconds. The denominator of rating (average viewers): minutes watched / (duration_seconds / 60); see total_duration_min in newsroom_graph."
+       },
+       "name": "duration_seconds"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "language_code",
+       "name": "language_code"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "age_rating_code",
+       "name": "age_rating_code"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "owner_name",
+       "name": "owner_name"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "licensee_name",
+       "name": "licensee_name"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "media_company_name",
+       "name": "media_company_name"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "e_department_name",
+       "name": "e_department_name"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "e_content_cluster_name",
+       "name": "e_content_cluster_name"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "kantar_genre_code",
+       "name": "kantar_genre_code"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "genre_hierarchy_no",
+       "name": "genre_hierarchy_no"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "deepest_genre_name_no",
+       "name": "deepest_genre_name_no"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "sports_type",
+       "name": "sports_type"
+      },
+      {
+       "dataType": {
+        "arrayElementType": {
+         "typeKind": "STRING"
+        },
+        "typeKind": "ARRAY"
+       },
+       "expression": "tags_array",
+       "name": "tags_array"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_series",
+       "name": "is_series"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_movie",
+       "name": "is_movie"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_standalone",
+       "name": "is_standalone"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_sports_event",
+       "name": "is_sports_event"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_actuality",
+       "name": "is_actuality"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_clip",
+       "name": "is_clip"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_promo",
+       "name": "is_promo"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_trailer",
+       "name": "is_trailer"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_commercial",
+       "name": "is_commercial"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "has_been_published",
+       "name": "has_been_published"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "has_been_published_as_linear",
+       "name": "has_been_published_as_linear"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "has_been_published_as_non_linear",
+       "name": "has_been_published_as_non_linear"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "first_publication_channel",
+       "name": "first_publication_channel"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "first_publication_started_at",
+       "name": "first_publication_started_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "first_linear_publication_started_at",
+       "name": "first_linear_publication_started_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "first_non_linear_publication_started_at",
+       "name": "first_non_linear_publication_started_at"
+      },
+      {
+       "dataType": {
+        "arrayElementType": {
+         "structType": {
+          "fields": [
+           {
+            "name": "related_tv2_id",
+            "type": {
+             "typeKind": "STRING"
+            }
+           },
+           {
+            "name": "relation_type",
+            "type": {
+             "typeKind": "STRING"
+            }
+           },
+           {
+            "name": "d_detalied_relation_type",
+            "type": {
+             "typeKind": "STRING"
+            }
+           }
+          ]
+         },
+         "typeKind": "STRUCT"
+        },
+        "typeKind": "ARRAY"
+       },
+       "expression": "related_tv2_id_struct",
+       "name": "related_tv2_id_struct"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "imdb_id",
+       "name": "imdb_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "imdb_rating",
+       "name": "imdb_rating"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "asset_image_url_16_9_preferred_small",
+       "name": "asset_image_url_16_9_preferred_small"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "golden_minute_rating_10_79",
+       "name": "golden_minute_rating_10_79"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "tmin_10_79_first_transmission",
+       "name": "tmin_10_79_first_transmission"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "put_10_79_first_transmission",
+       "name": "put_10_79_first_transmission"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "tmin_total_tsr",
+       "name": "tmin_total_tsr"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "tmin_total_tsr_90",
+       "name": "tmin_total_tsr_90"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "tmin_total_tsr_vod",
+       "name": "tmin_total_tsr_vod"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "tmin_total_tsr_online",
+       "name": "tmin_total_tsr_online"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "fps_direct_customer",
+       "name": "fps_direct_customer"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "fps_distributor_customer",
+       "name": "fps_distributor_customer"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(tmin_total_tsr)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total viewing (tmin_total_tsr) in thousand minutes, ages 10-79, over the matched assets, e.g. all episodes of a series."
+       },
+       "name": "total_tmin_tsr"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(tmin_total_tsr_90)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: sum of tmin_total_tsr_90 (thousand minutes, ages 10-79) over the matched assets."
+       },
+       "name": "total_tmin_tsr_90"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(tmin_total_tsr_vod)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total VOD viewing (tmin_total_tsr_vod) in thousand minutes, ages 10-79, over the matched assets."
+       },
+       "name": "total_tmin_tsr_vod"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(tmin_total_tsr_online)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total online viewing (tmin_total_tsr_online) in thousand minutes, ages 10-79, over the matched assets."
+       },
+       "name": "total_tmin_tsr_online"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sum(fps_direct_customer)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: sum of fps_direct_customer over the matched assets."
+       },
+       "name": "total_fps_direct_customer"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sum(fps_distributor_customer)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: sum of fps_distributor_customer over the matched assets."
+       },
+       "name": "total_fps_distributor_customer"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(duration_seconds) / 60",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total duration in minutes (sum of duration_seconds / 60) over the matched assets, once per asset however many viewings match it. The denominator of rating: Rating (average viewers) of an asset = minutes watched / the asset's duration in minutes: SAFE_DIVIDE(AGG(total_playing_time_min), AGG(total_duration_min)), PlayViewing's playing time over Asset's duration, in SQL over GRAPH_EXPAND, grouped by asset (tv2_id) and filtered on measure_date. It can't be one measure: a measure only combines measures of its own node or edge table."
+       },
+       "name": "total_duration_min"
+      }
+     ]
+    }
+   ],
+   "name": "Asset"
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "dbt_prod",
+    "projectId": "tv2-analyseplattform",
+    "tableId": "tr_fct_play_viewing_session_nested_v2"
+   },
+   "keyColumns": [
+    "primary_key"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "TV 2 Play viewing of one asset by one user on one day: one per `primary_key`. From AP's tr_fct_play_viewing_session_nested_v2 (tv2-analyseplattform): about 3.2 billion rows, 2.2 TB, partitioned by day on measure_date, clustered on user_id. Always filter on measure_date (a few days at a time); add user_id to narrow further. Without a date filter a query reads the whole history. Rating (average viewers) of an asset is minutes watched / the asset's duration in minutes: AGG(total_playing_time_min) over AGG(total_duration_min) of its Asset (VIEWING_OF), in SQL over GRAPH_EXPAND."
+     },
+     "label": "PlayViewing",
+     "properties": [
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "primary_key",
+       "info": {
+        "description": "Surrogate key of derived_asset_tv2_id, derived_program_asset_tv2_id, user_id, user_tv2_id and measure_date. Node key of PlayViewing in newsroom_graph."
+       },
+       "name": "primary_key"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "derived_asset_tv2_id",
+       "info": {
+        "description": "TV 2 id of the asset watched (`derived_asset_tv2_id`): the program or clip when known, else the live channel's asset. Matches Asset's `tv2_id`."
+       },
+       "name": "asset_tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "user_id",
+       "info": {
+        "description": "Unique key of the TV 2 Play user."
+       },
+       "name": "user_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "DATE"
+       },
+       "expression": "measure_date",
+       "info": {
+        "description": "Viewing date, from the end time of the viewing session. Partition column (daily) of a 2.2 TB table: always filter on it, a few days at a time."
+       },
+       "name": "measure_date"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum_playing_time_min",
+       "info": {
+        "description": "Minutes watched of the asset by the user that day, over all their viewing sessions."
+       },
+       "name": "sum_playing_time_min"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(sum_playing_time_min)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total minutes watched on TV 2 Play (sum of sum_playing_time_min) over the matched viewings (asset, user and day). Filter on measure_date: the table is 2.2 TB. The numerator of rating: Rating (average viewers) of an asset = minutes watched / the asset's duration in minutes: SAFE_DIVIDE(AGG(total_playing_time_min), AGG(total_duration_min)), PlayViewing's playing time over Asset's duration, in SQL over GRAPH_EXPAND, grouped by asset (tv2_id) and filtered on measure_date. It can't be one measure: a measure only combines measures of its own node or edge table."
+       },
+       "name": "total_playing_time_min"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "count(distinct user_id)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: number of distinct TV 2 Play users (user_id) over the matched viewings, e.g. an asset's viewers over a date range. Exact, and not additive: count again for each grouping instead of summing."
+       },
+       "name": "distinct_users"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "safe_divide(agg(total_playing_time_min), agg(distinct_users))",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: minutes watched per user, total_playing_time_min / distinct_users, over the matched viewings. Null when there are no users."
+       },
+       "name": "playing_time_min_per_user"
+      }
+     ]
+    }
+   ],
+   "name": "PlayViewing"
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "newsroom_dev",
+    "projectId": "tv2-personal-gisle-rognerud",
+    "tableId": "core_article_content"
+   },
+   "keyColumns": [
+    "article_key"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "A news article on tv2.no (Labrador or Breaking), latest state: one per `article_key` (`LABRADOR:<id>`). From core_article_content: about 690k rows, 3.7 GB, not partitioned, clustered on article_key. Filter or match on article_key (cheap) or published_at. Includes deleted articles (`is_deleted`)."
+     },
+     "label": "Article",
+     "properties": [
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "article_key",
+       "info": {
+        "description": "Kafka message key, `<system>:<external id>` (e.g. `LABRADOR:19454639`)."
+       },
+       "name": "article_key"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "tv2_id",
+       "info": {
+        "description": "TV 2 article id (`article_...`)."
+       },
+       "name": "tv2_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "article_id",
+       "info": {
+        "description": "Numeric article id (`external_id` as INT64), e.g. 19454639 for Labrador. Null when the source system's id isn't numeric."
+       },
+       "name": "article_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "external_id",
+       "info": {
+        "description": "Article id in the source system, as sent (STRING)."
+       },
+       "name": "external_id"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "external_system",
+       "info": {
+        "description": "Source system, e.g. LABRADOR or BREAKING."
+       },
+       "name": "external_system"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "status",
+       "info": {
+        "description": "UNKNOWN, UNPUBLISHED, UPDATED, PUBLISHED or DELETED."
+       },
+       "name": "status"
+      },
+      {
+       "dataType": {
+        "typeKind": "BOOL"
+       },
+       "expression": "is_deleted",
+       "info": {
+        "description": "True when the latest message for the key is a tombstone (null value)."
+       },
+       "name": "is_deleted"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "article_type",
+       "info": {
+        "description": "Type name of the article variant (Labrador article or Breaking post)."
+       },
+       "name": "article_type"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "title",
+       "info": {
+        "description": "Headline."
+       },
+       "name": "title"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "subtitle",
+       "info": {
+        "description": "Subtitle."
+       },
+       "name": "subtitle"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "kicker",
+       "info": {
+        "description": "Short phrase shown above the headline."
+       },
+       "name": "kicker"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "byline_names",
+       "info": {
+        "description": "Byline names as one string."
+       },
+       "name": "byline_names"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "published_url",
+       "info": {
+        "description": "Published URL without the base URL."
+       },
+       "name": "published_url"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "created_at",
+       "info": {
+        "description": "When the article was created."
+       },
+       "name": "created_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "published_at",
+       "info": {
+        "description": "When the article was published, if it was."
+       },
+       "name": "published_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "updated_at",
+       "info": {
+        "description": "When the article was last updated."
+       },
+       "name": "updated_at"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "read_time_seconds",
+       "info": {
+        "description": "Estimated read time in seconds."
+       },
+       "name": "read_time_seconds"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "stats_lix",
+       "info": {
+        "description": "Readability index (LIX)."
+       },
+       "name": "stats_lix"
+      }
+     ]
+    }
+   ],
+   "name": "Article"
+  },
+  {
+   "dataSourceTable": {
+    "datasetId": "newsroom_dev",
+    "projectId": "tv2-personal-gisle-rognerud",
+    "tableId": "article_metrics_daily"
+   },
+   "keyColumns": [
+    "measure_date",
+    "article_key"
+   ],
+   "labelAndProperties": [
+    {
+     "info": {
+      "description": "Reading metrics of one article on one day (Europe/Oslo), tv2.no web and apps: one per `measure_date` and `article_key`. From article_metrics_daily: about 110k rows, 33 MB, partitioned by day on measure_date and kept for the last 7 days, clustered on article_key. Filter on measure_date. Day-level user counts aren't additive: merge the HLL sketches for several days."
+     },
+     "label": "ArticleDailyMetrics",
+     "properties": [
+      {
+       "dataType": {
+        "typeKind": "DATE"
+       },
+       "expression": "measure_date",
+       "info": {
+        "description": "Date of the view, Europe/Oslo. Partition column (daily, last 7 days kept): filter on it."
+       },
+       "name": "measure_date"
+      },
+      {
+       "dataType": {
+        "typeKind": "STRING"
+       },
+       "expression": "article_key",
+       "info": {
+        "description": "core_article_content's key for the article, `LABRADOR:<id>`, with the numeric Labrador article id from the Labrador metadata context (as `page_view.article_id` in tr_com_tv2no_sp_normalized_unified). Links a metrics row to its Article in newsroom_graph (HAS_DAILY_METRICS)."
+       },
+       "name": "article_key"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "views",
+       "info": {
+        "description": "Article views, web and app (one per page view / screen view id)."
+       },
+       "name": "views"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "web_views",
+       "info": {
+        "description": "Views on web (page_view events)."
+       },
+       "name": "web_views"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "app_views",
+       "info": {
+        "description": "Views in the apps (screen_view events)."
+       },
+       "name": "app_views"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "logged_in_views",
+       "info": {
+        "description": "Views with a TV 2 user id (tv2_user context)."
+       },
+       "name": "logged_in_views"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "unique_users",
+       "info": {
+        "description": "Distinct users that day: domain_userid on web, client_session user_id in the apps. Not additive across days."
+       },
+       "name": "unique_users"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sessions",
+       "info": {
+        "description": "Distinct sessions that day: domain_sessionid on web, client_session session_id in the apps. Not additive across days."
+       },
+       "name": "sessions"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "logged_in_users",
+       "info": {
+        "description": "Distinct TV 2 user ids that day. Not additive across days."
+       },
+       "name": "logged_in_users"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "engaged_time_in_s",
+       "info": {
+        "description": "Total engaged time in seconds. Web: heartbeat x (distinct heartbeat windows with a page ping - 1) + minimum visit length, 0 without pings (snowplow_unified). Apps: screen_summary foreground_sec."
+       },
+       "name": "engaged_time_in_s"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "avg_engaged_time_in_s",
+       "info": {
+        "description": "Average engaged time per view, in seconds."
+       },
+       "name": "avg_engaged_time_in_s"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "absolute_time_in_s",
+       "info": {
+        "description": "Total time on the article in seconds. Web: from the page view to its last page ping. Apps: foreground + background seconds."
+       },
+       "name": "absolute_time_in_s"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "avg_vertical_percentage_scrolled",
+       "info": {
+        "description": "Average vertical scroll depth per view, 0-100. Web: (max y offset + viewport height) / document height. Apps: max y offset / content height. Null when unknown."
+       },
+       "name": "avg_vertical_percentage_scrolled"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "views_scrolled_75_pct",
+       "info": {
+        "description": "Views scrolled at least 75 % of the article."
+       },
+       "name": "views_scrolled_75_pct"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "first_view_tstamp",
+       "info": {
+        "description": "First view of the article that day (derived_tstamp, UTC)."
+       },
+       "name": "first_view_tstamp"
+      },
+      {
+       "dataType": {
+        "typeKind": "TIMESTAMP"
+       },
+       "expression": "last_view_tstamp",
+       "info": {
+        "description": "Last view of the article that day (derived_tstamp, UTC)."
+       },
+       "name": "last_view_tstamp"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sum(views)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total page and screen views (web and apps) over the matched article days."
+       },
+       "name": "total_views"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sum(web_views)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total web page views over the matched article days."
+       },
+       "name": "total_web_views"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sum(app_views)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total app screen views over the matched article days."
+       },
+       "name": "total_app_views"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sum(logged_in_views)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total views by logged-in users over the matched article days."
+       },
+       "name": "total_logged_in_views"
+      },
+      {
+       "dataType": {
+        "typeKind": "INT64"
+       },
+       "expression": "sum(views_scrolled_75_pct)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total views scrolled at least 75 % down the article, over the matched article days."
+       },
+       "name": "total_views_scrolled_75_pct"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(engaged_time_in_s)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total engaged time in seconds over the matched article days."
+       },
+       "name": "total_engaged_time_in_s"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "sum(absolute_time_in_s)",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: total time on the article in seconds (absolute_time_in_s, not only engaged time) over the matched article days."
+       },
+       "name": "total_absolute_time_in_s"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "safe_divide(agg(total_engaged_time_in_s), agg(total_views))",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: engaged seconds per view, total_engaged_time_in_s / total_views, over the matched article days. Null when there are no views."
+       },
+       "name": "avg_engaged_time_per_view_s"
+      },
+      {
+       "dataType": {
+        "typeKind": "FLOAT64"
+       },
+       "expression": "safe_divide(agg(total_views_scrolled_75_pct), agg(total_views))",
+       "expressionKind": "MEASURE",
+       "info": {
+        "description": "Measure: share (0-1) of views scrolled at least 75 % down the article, total_views_scrolled_75_pct / total_views. Null when there are no views."
+       },
+       "name": "share_views_scrolled_75_pct"
+      }
+     ]
+    }
+   ],
+   "name": "ArticleDailyMetrics"
+  }
+ ],
+ "propertyGraphReference": {
+  "datasetId": "newsroom_dev",
+  "projectId": "tv2-personal-gisle-rognerud",
+  "propertyGraphId": "newsroom_graph"
+ }
+}

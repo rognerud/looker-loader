@@ -1,0 +1,112 @@
+{
+ "fields": [
+  {
+   "name": "Article_article_key",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Kafka message key, `\\u003csystem\\u003e:\\u003cexternal id\\u003e` (e.g. `LABRADOR:19454639`).\"}"
+  },
+  {
+   "name": "Article_tv2_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"TV 2 article id (`article_...`).\"}"
+  },
+  {
+   "name": "Article_article_id",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Numeric article id (`external_id` as INT64), e.g. 19454639 for Labrador. Null when the source system\\u0027s id isn\\u0027t numeric.\"}"
+  },
+  {
+   "name": "Article_external_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Article id in the source system, as sent (STRING).\"}"
+  },
+  {
+   "name": "Article_external_system",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Source system, e.g. LABRADOR or BREAKING.\"}"
+  },
+  {
+   "name": "Article_status",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"UNKNOWN, UNPUBLISHED, UPDATED, PUBLISHED or DELETED.\"}"
+  },
+  {
+   "name": "Article_is_deleted",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"True when the latest message for the key is a tombstone (null value).\"}"
+  },
+  {
+   "name": "Article_article_type",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Type name of the article variant (Labrador article or Breaking post).\"}"
+  },
+  {
+   "name": "Article_title",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Headline.\"}"
+  },
+  {
+   "name": "Article_subtitle",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Subtitle.\"}"
+  },
+  {
+   "name": "Article_kicker",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Short phrase shown above the headline.\"}"
+  },
+  {
+   "name": "Article_byline_names",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Byline names as one string.\"}"
+  },
+  {
+   "name": "Article_published_url",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Published URL without the base URL.\"}"
+  },
+  {
+   "name": "Article_created_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"When the article was created.\"}"
+  },
+  {
+   "name": "Article_published_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"When the article was published, if it was.\"}"
+  },
+  {
+   "name": "Article_updated_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"When the article was last updated.\"}"
+  },
+  {
+   "name": "Article_read_time_seconds",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Estimated read time in seconds.\"}"
+  },
+  {
+   "name": "Article_stats_lix",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Readability index (LIX).\"}"
+  }
+ ]
+}

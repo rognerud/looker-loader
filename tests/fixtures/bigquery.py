@@ -5,6 +5,7 @@ import pytest
 fixture_1 = """
 {
   "id": "project_id:dataset.table_id",
+  "tableReference": {"projectId": "project_id", "datasetId": "dataset", "tableId": "table_id"},
   "schema": {
     "fields": [
       {
@@ -68,14 +69,13 @@ fixture_1 = """
 def bigquery_schema_1():
     """Fixture for BigQuery schema"""
     db = BigQueryDatabase()
-    db.json_schema = json.loads(fixture_1)
-    db._parse_schema()
-    return db.parsed_schema
+    return db._parse_schema(json.loads(fixture_1))
 
 
 fixture_2 = """
 {
   "id": "project_id:dataset.table_id",
+  "tableReference": {"projectId": "project_id", "datasetId": "dataset", "tableId": "table_id"},
   "schema": {
     "fields": [
       {
@@ -97,6 +97,4 @@ fixture_2 = """
 def bigquery_schema_2():
     """Fixture for BigQuery schema"""
     db = BigQueryDatabase()
-    db.json_schema = json.loads(fixture_2)
-    db._parse_schema()
-    return db.parsed_schema
+    return db._parse_schema(json.loads(fixture_2))

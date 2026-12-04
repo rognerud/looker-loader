@@ -1,0 +1,99 @@
+{
+ "tv2-personal-gisle-rognerud.newsroom_dev.saga_story": {
+  "tableReference": {
+   "projectId": "tv2-personal-gisle-rognerud",
+   "datasetId": "newsroom_dev",
+   "tableId": "saga_story"
+  },
+  "numBytes": "787"
+ },
+ "tv2-personal-gisle-rognerud.newsroom_dev.saga_instance": {
+  "tableReference": {
+   "projectId": "tv2-personal-gisle-rognerud",
+   "datasetId": "newsroom_dev",
+   "tableId": "saga_instance"
+  },
+  "numBytes": "621"
+ },
+ "tv2-team-ispa.all_marts_viewing_v2.obt_runlog_extended_viewing_v1": {
+  "tableReference": {
+   "projectId": "tv2-team-ispa",
+   "datasetId": "all_marts_viewing_v2",
+   "tableId": "obt_runlog_extended_viewing_v1"
+  },
+  "timePartitioning": {
+   "type": "MONTH",
+   "field": "transmission_tv_date"
+  },
+  "clustering": {
+   "fields": [
+    "runlog_segment_event_type_name"
+   ]
+  },
+  "numBytes": "91163995858"
+ },
+ "tv2-team-ispa-exposure.tvov.obt_asset_metadata_extended_viewing_v1": {
+  "tableReference": {
+   "projectId": "tv2-team-ispa-exposure",
+   "datasetId": "tvov",
+   "tableId": "obt_asset_metadata_extended_viewing_v1"
+  },
+  "clustering": {
+   "fields": [
+    "tv2_id",
+    "content_type",
+    "d_program_series_or_asset",
+    "season_number"
+   ]
+  },
+  "numBytes": "28289108916"
+ },
+ "tv2-analyseplattform.dbt_prod.tr_fct_play_viewing_session_nested_v2": {
+  "tableReference": {
+   "projectId": "tv2-analyseplattform",
+   "datasetId": "dbt_prod",
+   "tableId": "tr_fct_play_viewing_session_nested_v2"
+  },
+  "timePartitioning": {
+   "type": "DAY",
+   "field": "measure_date"
+  },
+  "clustering": {
+   "fields": [
+    "user_id"
+   ]
+  },
+  "numBytes": "2160834086924"
+ },
+ "tv2-personal-gisle-rognerud.newsroom_dev.core_article_content": {
+  "tableReference": {
+   "projectId": "tv2-personal-gisle-rognerud",
+   "datasetId": "newsroom_dev",
+   "tableId": "core_article_content"
+  },
+  "clustering": {
+   "fields": [
+    "article_key"
+   ]
+  },
+  "numBytes": "3705600090"
+ },
+ "tv2-personal-gisle-rognerud.newsroom_dev.article_metrics_daily": {
+  "tableReference": {
+   "projectId": "tv2-personal-gisle-rognerud",
+   "datasetId": "newsroom_dev",
+   "tableId": "article_metrics_daily"
+  },
+  "timePartitioning": {
+   "type": "DAY",
+   "expirationMs": "604800000",
+   "field": "measure_date"
+  },
+  "clustering": {
+   "fields": [
+    "article_key"
+   ]
+  },
+  "numBytes": "36903388"
+ }
+}

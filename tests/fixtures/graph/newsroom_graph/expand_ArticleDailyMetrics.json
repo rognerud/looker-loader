@@ -1,0 +1,271 @@
+{
+ "fields": [
+  {
+   "name": "ArticleDailyMetrics_measure_date",
+   "type": "DATE",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Date of the view, Europe/Oslo. Partition column (daily, last 7 days kept): filter on it.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_article_key",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"core_article_content\\u0027s key for the article, `LABRADOR:\\u003cid\\u003e`, with the numeric Labrador article id from the Labrador metadata context (as `page_view.article_id` in tr_com_tv2no_sp_normalized_unified). Links a metrics row to its Article in newsroom_graph (HAS_DAILY_METRICS).\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_views",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Article views, web and app (one per page view / screen view id).\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_web_views",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Views on web (page_view events).\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_app_views",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Views in the apps (screen_view events).\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_logged_in_views",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Views with a TV 2 user id (tv2_user context).\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_unique_users",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Distinct users that day: domain_userid on web, client_session user_id in the apps. Not additive across days.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_sessions",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Distinct sessions that day: domain_sessionid on web, client_session session_id in the apps. Not additive across days.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_logged_in_users",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Distinct TV 2 user ids that day. Not additive across days.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_engaged_time_in_s",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Total engaged time in seconds. Web: heartbeat x (distinct heartbeat windows with a page ping - 1) + minimum visit length, 0 without pings (snowplow_unified). Apps: screen_summary foreground_sec.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_avg_engaged_time_in_s",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Average engaged time per view, in seconds.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_absolute_time_in_s",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Total time on the article in seconds. Web: from the page view to its last page ping. Apps: foreground + background seconds.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_avg_vertical_percentage_scrolled",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Average vertical scroll depth per view, 0-100. Web: (max y offset + viewport height) / document height. Apps: max y offset / content height. Null when unknown.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_views_scrolled_75_pct",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Views scrolled at least 75 % of the article.\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_first_view_tstamp",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"First view of the article that day (derived_tstamp, UTC).\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_last_view_tstamp",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Last view of the article that day (derived_tstamp, UTC).\"}"
+  },
+  {
+   "name": "ArticleDailyMetrics_total_views",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total page and screen views (web and apps) over the matched article days.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "ArticleDailyMetrics_total_web_views",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total web page views over the matched article days.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "ArticleDailyMetrics_total_app_views",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total app screen views over the matched article days.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "ArticleDailyMetrics_total_logged_in_views",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total views by logged-in users over the matched article days.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "ArticleDailyMetrics_total_views_scrolled_75_pct",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total views scrolled at least 75 % down the article, over the matched article days.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "ArticleDailyMetrics_total_engaged_time_in_s",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total engaged time in seconds over the matched article days.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "ArticleDailyMetrics_total_absolute_time_in_s",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total time on the article in seconds (absolute_time_in_s, not only engaged time) over the matched article days.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "ArticleDailyMetrics_avg_engaged_time_per_view_s",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: engaged seconds per view, total_engaged_time_in_s / total_views, over the matched article days. Null when there are no views.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "ArticleDailyMetrics_share_views_scrolled_75_pct",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: share (0-1) of views scrolled at least 75 % down the article, total_views_scrolled_75_pct / total_views. Null when there are no views.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "Article_article_key",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Kafka message key, `\\u003csystem\\u003e:\\u003cexternal id\\u003e` (e.g. `LABRADOR:19454639`).\"}"
+  },
+  {
+   "name": "Article_tv2_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"TV 2 article id (`article_...`).\"}"
+  },
+  {
+   "name": "Article_article_id",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Numeric article id (`external_id` as INT64), e.g. 19454639 for Labrador. Null when the source system\\u0027s id isn\\u0027t numeric.\"}"
+  },
+  {
+   "name": "Article_external_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Article id in the source system, as sent (STRING).\"}"
+  },
+  {
+   "name": "Article_external_system",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Source system, e.g. LABRADOR or BREAKING.\"}"
+  },
+  {
+   "name": "Article_status",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"UNKNOWN, UNPUBLISHED, UPDATED, PUBLISHED or DELETED.\"}"
+  },
+  {
+   "name": "Article_is_deleted",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"True when the latest message for the key is a tombstone (null value).\"}"
+  },
+  {
+   "name": "Article_article_type",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Type name of the article variant (Labrador article or Breaking post).\"}"
+  },
+  {
+   "name": "Article_title",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Headline.\"}"
+  },
+  {
+   "name": "Article_subtitle",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Subtitle.\"}"
+  },
+  {
+   "name": "Article_kicker",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Short phrase shown above the headline.\"}"
+  },
+  {
+   "name": "Article_byline_names",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Byline names as one string.\"}"
+  },
+  {
+   "name": "Article_published_url",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Published URL without the base URL.\"}"
+  },
+  {
+   "name": "Article_created_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"When the article was created.\"}"
+  },
+  {
+   "name": "Article_published_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"When the article was published, if it was.\"}"
+  },
+  {
+   "name": "Article_updated_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"When the article was last updated.\"}"
+  },
+  {
+   "name": "Article_read_time_seconds",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Estimated read time in seconds.\"}"
+  },
+  {
+   "name": "Article_stats_lix",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Readability index (LIX).\"}"
+  }
+ ]
+}

@@ -1,0 +1,451 @@
+{
+ "fields": [
+  {
+   "name": "SagaInstance_saga_instance_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Saga instance id.\"}"
+  },
+  {
+   "name": "SagaInstance_title",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Instance title.\"}"
+  },
+  {
+   "name": "SagaInstance_platform",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Output platform, e.g. CMS or LINEAR.\"}"
+  },
+  {
+   "name": "SagaInstance_updated_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"`updated_ts` as a TIMESTAMP.\"}"
+  },
+  {
+   "name": "SagaInstance_assigned_members",
+   "type": "RECORD",
+   "mode": "NULLABLE",
+   "fields": [
+    {
+     "name": "member_id",
+     "type": "STRING",
+     "mode": "NULLABLE"
+    },
+    {
+     "name": "type",
+     "type": "STRING",
+     "mode": "NULLABLE"
+    }
+   ],
+   "description": "{\"description\":\"STRUCT\\u003cmember_id, type\\u003e of the assigned member; NULL when unassigned.\"}"
+  },
+  {
+   "name": "SagaInstance_related_tv2_entities",
+   "type": "RECORD",
+   "mode": "REPEATED",
+   "description": "{\"description\":\"ARRAY\\u003cSTRUCT\\u003ckind, tv2_id\\u003e\\u003e of linked TV 2 entities as sent by Saga (e.g. CAM_ARTICLE, COP_ASSET), plus one RUNDOWN entry per rundown the instance is in (ready or preparing list), whose tv2_id is the Saga rundown id.\"}"
+  },
+  {
+   "name": "SagaInstance_asset_tv2_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"TV 2 id of the instance\\u0027s COP_ASSET in `related_tv2_entities` (`cop_asset_...`), NULL when it has none. At most one per instance (tested).\"}"
+  },
+  {
+   "name": "SagaInstance_cam_article_tv2_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"TV 2 id of the instance\\u0027s CAM_ARTICLE in `related_tv2_entities` (`cam_article_...`), NULL when it has none. At most one per instance (tested). Core articles from CAM carry it as `external_id`.\"}"
+  },
+  {
+   "name": "SagaStory_saga_story_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Saga story id.\"}"
+  },
+  {
+   "name": "SagaStory_title",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Story title (may be a working title).\"}"
+  },
+  {
+   "name": "SagaStory_updated_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"`updated_ts` as a TIMESTAMP.\"}"
+  },
+  {
+   "name": "SagaStory_assigned_members",
+   "type": "RECORD",
+   "mode": "NULLABLE",
+   "fields": [
+    {
+     "name": "member_id",
+     "type": "STRING",
+     "mode": "NULLABLE"
+    },
+    {
+     "name": "type",
+     "type": "STRING",
+     "mode": "NULLABLE"
+    }
+   ],
+   "description": "{\"description\":\"STRUCT\\u003cmember_id, type\\u003e of the assigned member; NULL when unassigned.\"}"
+  },
+  {
+   "name": "Asset_tv2_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"TV 2 id of the asset (`cop_asset_...` and other kinds). Node key of Asset in newsroom_graph, and the table\\u0027s first clustering column: filter or match on it. Matches the runlog OBT\\u0027s `asset_tv2_id` and Saga rundowns\\u0027 COP_ASSET tv2 ids.\"}"
+  },
+  {
+   "name": "Asset_season_tv2_id",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_series_tv2_id",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_gpid",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_idec",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_content_type",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_d_content_type_group",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_title",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_episode_title",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_compound_title",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_season_title",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_series_title",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_d_program_title",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_d_asset_title",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_d_program_series_or_asset",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_season_number",
+   "type": "INTEGER",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_episode_number",
+   "type": "INTEGER",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_production_year",
+   "type": "INTEGER",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_duration_seconds",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Duration of the asset in seconds. The denominator of rating (average viewers): minutes watched / (duration_seconds / 60); see total_duration_min in newsroom_graph.\"}"
+  },
+  {
+   "name": "Asset_language_code",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_age_rating_code",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_owner_name",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_licensee_name",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_media_company_name",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_e_department_name",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_e_content_cluster_name",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_kantar_genre_code",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_genre_hierarchy_no",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_deepest_genre_name_no",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_sports_type",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_tags_array",
+   "type": "STRING",
+   "mode": "REPEATED"
+  },
+  {
+   "name": "Asset_is_series",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_is_movie",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_is_standalone",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_is_sports_event",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_is_actuality",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_is_clip",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_is_promo",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_is_trailer",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_is_commercial",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_has_been_published",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_has_been_published_as_linear",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_has_been_published_as_non_linear",
+   "type": "BOOLEAN",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_first_publication_channel",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_first_publication_started_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_first_linear_publication_started_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_first_non_linear_publication_started_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_related_tv2_id_struct",
+   "type": "RECORD",
+   "mode": "REPEATED"
+  },
+  {
+   "name": "Asset_imdb_id",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_imdb_rating",
+   "type": "FLOAT",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_asset_image_url_16_9_preferred_small",
+   "type": "STRING",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_golden_minute_rating_10_79",
+   "type": "FLOAT",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_tmin_10_79_first_transmission",
+   "type": "FLOAT",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_put_10_79_first_transmission",
+   "type": "FLOAT",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_tmin_total_tsr",
+   "type": "FLOAT",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_tmin_total_tsr_90",
+   "type": "FLOAT",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_tmin_total_tsr_vod",
+   "type": "FLOAT",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_tmin_total_tsr_online",
+   "type": "FLOAT",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_fps_direct_customer",
+   "type": "INTEGER",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_fps_distributor_customer",
+   "type": "INTEGER",
+   "mode": "NULLABLE"
+  },
+  {
+   "name": "Asset_total_tmin_tsr",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total viewing (tmin_total_tsr) in thousand minutes, ages 10-79, over the matched assets, e.g. all episodes of a series.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "Asset_total_tmin_tsr_90",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: sum of tmin_total_tsr_90 (thousand minutes, ages 10-79) over the matched assets.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "Asset_total_tmin_tsr_vod",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total VOD viewing (tmin_total_tsr_vod) in thousand minutes, ages 10-79, over the matched assets.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "Asset_total_tmin_tsr_online",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total online viewing (tmin_total_tsr_online) in thousand minutes, ages 10-79, over the matched assets.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "Asset_total_fps_direct_customer",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: sum of fps_direct_customer over the matched assets.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "Asset_total_fps_distributor_customer",
+   "type": "INTEGER",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: sum of fps_distributor_customer over the matched assets.\"}",
+   "is_measure": true
+  },
+  {
+   "name": "Asset_total_duration_min",
+   "type": "FLOAT",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Measure: total duration in minutes (sum of duration_seconds / 60) over the matched assets, once per asset however many viewings match it. The denominator of rating: Rating (average viewers) of an asset \\u003d minutes watched / the asset\\u0027s duration in minutes: SAFE_DIVIDE(AGG(total_playing_time_min), AGG(total_duration_min)), PlayViewing\\u0027s playing time over Asset\\u0027s duration, in SQL over GRAPH_EXPAND, grouped by asset (tv2_id) and filtered on measure_date. It can\\u0027t be one measure: a measure only combines measures of its own node or edge table.\"}",
+   "is_measure": true
+  }
+ ]
+}

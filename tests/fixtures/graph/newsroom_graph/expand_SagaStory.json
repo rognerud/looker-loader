@@ -1,0 +1,40 @@
+{
+ "fields": [
+  {
+   "name": "SagaStory_saga_story_id",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Saga story id.\"}"
+  },
+  {
+   "name": "SagaStory_title",
+   "type": "STRING",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"Story title (may be a working title).\"}"
+  },
+  {
+   "name": "SagaStory_updated_at",
+   "type": "TIMESTAMP",
+   "mode": "NULLABLE",
+   "description": "{\"description\":\"`updated_ts` as a TIMESTAMP.\"}"
+  },
+  {
+   "name": "SagaStory_assigned_members",
+   "type": "RECORD",
+   "mode": "NULLABLE",
+   "fields": [
+    {
+     "name": "member_id",
+     "type": "STRING",
+     "mode": "NULLABLE"
+    },
+    {
+     "name": "type",
+     "type": "STRING",
+     "mode": "NULLABLE"
+    }
+   ],
+   "description": "{\"description\":\"STRUCT\\u003cmember_id, type\\u003e of the assigned member; NULL when unassigned.\"}"
+  }
+ ]
+}

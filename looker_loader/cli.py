@@ -15,6 +15,8 @@ from looker_loader.tools.lkml_converter import convert_to_lkml
 import asyncio
 import yaml
 from looker_loader.models.lex import Lex
+from looker_loader.databases.bigquery.graph import fetch_graph
+from looker_loader.generator.graph import GraphLookmlGenerator
 
 logging.basicConfig(
     level=logging.INFO, format="%(message)s", datefmt="[%X]", handlers=[RichHandler()]
@@ -49,6 +51,11 @@ class Cli:
         parser.add_argument(
             "--table","-t",
             help="The name of the table to generate LookML for",
+            type=str,
+        )
+        parser.add_argument(
+            "--graph","-g",
+            help="Only load this property graph (graph_id) from the config, and no tables",
             type=str,
         )
         parser.add_argument(
@@ -174,7 +181,7 @@ class Cli:
 
         self.tables = process_list
 
-    def _load_lexicanum(self):
+    def _load_lexicanum(self, extra_tables=(), extra_names=()):
         """Load the lexicanum from a yaml file"""
         try:
             with open('lexicanum.yml', 'r') as file:
@@ -193,8 +200,11 @@ class Cli:
                     if field.fields:
                         recurse_fields(field.fields, lex_fields)
 
-        for m in self.schemas:
-            schema = m.get("schema")
+        for name in extra_names:
+            if name not in lex_fields:
+                lex_fields[name] = {'label': None}
+
+        for schema in [m.get("schema") for m in self.schemas] + list(extra_tables):
             for field in schema.fields:
                 if field.name not in lex_fields:
                     lex_fields[field.name] = {'label': None}  # Or extract label if needed
@@ -253,15 +263,26 @@ class Cli:
         self.lookml = LookmlGenerator(cli_args=self.args)
 
         self._load_recipe()
-        self._load_tables()
+        if self.args.graph:
+            self.tables = []
+        else:
+            self._load_tables()
 
         # retrieve the schemas of the tables
         asyncio.run(self.get_schemas())
 
+        graph_generators = self._init_graphs()
+
         if self.use_lexicanum:
-            self._load_lexicanum()
+            self._load_lexicanum(
+                extra_tables=[t for g in graph_generators for t in g.database_tables()],
+                extra_names=[n for g in graph_generators for n in g.measure_names()],
+            )
 
         self._initialize_mixer()
+        for generator in graph_generators:
+            generator.mixer = self.mixer
+            generator.lexicanum = self.lexicanum
 
         mixtures = []
         for schema_object in self.schemas:
@@ -286,7 +307,28 @@ class Cli:
                 contents=convert_to_lkml(views, explore),
             )
 
+        for generator in graph_generators:
+            files = generator.generate()
+            for path in generator.remove_stale_files(self.output_path, keep=set(files)):
+                logging.info(f"Removed {path}: the graph no longer produces it")
+            for path, contents in files.items():
+                self._write_lookml_file(output_dir=self.output_path, file_path=path, contents=contents)
+                logging.info(f"Wrote {path}")
+
         logging.info("LookML files generated successfully")
+
+    def _init_graphs(self):
+        """Fetch the configured property graphs' definitions"""
+        graphs = self.config.graphs
+        if self.args.graph:
+            graphs = [g for g in graphs if g.graph_id == self.args.graph]
+            if not graphs:
+                raise ValueError(f"No graph {self.args.graph} in loader_config.yml")
+        generators = []
+        for graph in graphs:
+            definition = fetch_graph(graph, self.database.credentials)
+            generators.append(GraphLookmlGenerator(graph, definition, mixer=None))
+        return generators
 
 def main():
     cli = Cli()

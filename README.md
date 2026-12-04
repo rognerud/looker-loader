@@ -128,4 +128,5 @@ Now that you have the basics working:
 
 - **[Explore Configuration Options](https://github.com/rognerud/looker-loader/tree/main/docs/loader-config.md)** - Learn about all available configuration settings
 - **[Create Custom Recipes](https://github.com/rognerud/looker-loader/tree/main/docs/loader-recipe.md)** - Build specialized field transformation rules
+- **[Load Property Graphs](https://github.com/rognerud/looker-loader/tree/main/docs/loader-graphs.md)** - Generate views, measures and explores from a BigQuery property graph
 - **[Use Lexicanum](https://github.com/rognerud/looker-loader/tree/main/docs/lexicanum.md)** - Enhance field definitions by using a common source of truth
