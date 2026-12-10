@@ -316,14 +316,17 @@ class GraphLookmlGenerator:
         for d in dims:
             node = node_of(d["name"])
             d["group_label"] = group_label(d["name"], node)
+            self._own_group(d, node, view)
             node_fields[node].append(d["name"])
         for g in groups:
             node = node_of(g["name"])
             g["group_label"] = group_label(g["name"], node)
+            self._own_group(g, node, view)
             node_fields[node].extend(f"{g['name']}_{tf}" for tf in g.get("timeframes", []))
         for m in measures:
             node = node_of(m["name"])
             m["group_label"] = group_label(m["name"], node)
+            self._own_group(m, node, view)
             node_fields[node].append(m["name"])
 
         # (node, property) -> ${view.ref}: a dimension's name, or a dimension group's _raw.
@@ -599,6 +602,15 @@ class GraphLookmlGenerator:
             f"{indent}AND ${{{view.name}.{group}_raw}} >= {self._date_bound(view, days)}"
             f"{indent}{{% endunless %}}"
         )
+
+    def _own_group(self, field: dict, node: str, view: "_View") -> None:
+        """Put a reached node's field under its own heading in the explore's field picker
+
+        GRAPH_EXPAND flattens the nodes a start node reaches into one table, so they share one view. A
+        field-level view_label makes each node its own top-level group, as if it had its own view.
+        """
+        if node != view.start and view.start is not None:
+            field["view_label"] = self._override(node).view_label or words(node)
 
     def _view_label(self, view: _View) -> str:
         return self._override(view.start).view_label or words(view.start)

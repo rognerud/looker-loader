@@ -56,7 +56,7 @@ The model file isn't generated. Write the model by hand, with its `connection:` 
 - **Dimensions** come from the expansion's non-measure columns. They go through the recipes and the lexicanum like table columns.
   - Names are the property name for the view's start node, and `<node>_<property>` for nodes the expansion reaches. `field_prefix` changes the prefix.
   - A start node's field that clashes with a reached node's field gets the start node's prefix.
-  - `group_label` is the node name.
+  - `group_label` is the node name. A reached node's fields also get a field-level `view_label` (the node's `view_label` override, else its name), so each node is its own heading in the explore's field picker although the expansion is one table. The start node's fields keep the view's label.
 - **Primary key:** the start node's key. A composite key becomes a hidden concatenated `<node>_key`.
 - **Measures:** each graph measure becomes `type: number` with `sql: AGG(${TABLE}.<column>)`. A measure column can't be read outside `AGG()`, so recipes never see it. The lexicanum can set labels and formats.
 - **Sets:** each view has one set per node, which joins use in `fields:`.

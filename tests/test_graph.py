@@ -229,6 +229,13 @@ def test_fields_grouped_by_node(generated):
     assert groups["saga_story_title"] == "Saga Story"
 
 
+def test_reached_nodes_get_their_own_view_label(generated):
+    _, _, parsed = generated
+    dims = {d["name"]: d for d in view(parsed, "graph_saga_instance")["dimensions"]}
+    assert dims["saga_story_title"]["view_label"] == "Saga Story"
+    assert "view_label" not in dims["title"]
+
+
 def test_sets_list_each_nodes_fields(generated):
     _, _, parsed = generated
     sets = {s["name"]: s["fields"] for s in view(parsed, "graph_play_viewing")["sets"]}
