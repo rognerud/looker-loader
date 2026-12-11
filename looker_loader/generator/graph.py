@@ -9,6 +9,11 @@ How the graph becomes LookML:
   table. Repeated and struct columns are left out (UNNEST over GRAPH_EXPAND isn't verified).
 - Graph measures are `type: number` measures with `sql: AGG(<column>)`. A measure column can't be
   read outside AGG(), so recipes never see them.
+- Property extensions (OPTIONS(extensions=[(key, value)])) carry two generator instructions:
+  `looker_loader.hll` = <measure name> on a BYTES property: an HLL sketch column. It gets a
+  `HLL_COUNT.MERGE` measure and no dimension. `looker_loader.derived` = `<name> = <expression>` on
+  any property: a measure across nodes. `{Node.property}` in the expression is a graph measure or a
+  sketch. It's added to every root view that reaches all of its nodes, and fails if none does.
 - Edge tables of their own (not a node's table, e.g. a many-to-many link) get a plain view over
   the table: GRAPH_EXPAND can't start from an edge, and doesn't follow such an edge from a node.
 - Explores: by default one per graph, named after it, based on the root view the most other root
@@ -72,6 +77,11 @@ def words(name: str) -> str:
     return re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)
 
 
+EXT_HLL = "looker_loader.hll"
+EXT_DERIVED = "looker_loader.derived"
+_DERIVED_SPEC = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*(.+?)\s*$", re.DOTALL)
+_DERIVED_REF = re.compile(r"\{(\w+)\.(\w+)\}")
+
 _SKIPPED_TYPES = ("RECORD", "STRUCT")
 _MEASURE_FORMATS = {"INTEGER": "decimal_0", "INT64": "decimal_0", "FLOAT": "decimal_1", "FLOAT64": "decimal_1",
                     "NUMERIC": "decimal_1", "BIGNUMERIC": "decimal_1"}
@@ -112,6 +122,8 @@ class _View:
     node_fields: Dict[str, List[str]] = field(default_factory=dict)
     # partition guard: (dimension group name, timeframes, BigQuery type)
     partition: Optional[Tuple[str, List[str], str]] = None
+    # (node, property) -> measure name, for graph measures and sketch measures
+    measure_refs: Dict[Tuple[str, str], str] = field(default_factory=dict)
 
 
 class GraphLookmlGenerator:
@@ -223,6 +235,22 @@ class GraphLookmlGenerator:
         source = view.start or next(r for r in self.roots if view.nodes[0] in self._reach[r])
         return [c for c in self._columns[source] if c.node in view.nodes]
 
+    def _property(self, node: str, name: str):
+        return next((p for p in self.metadata.node(node).properties if p.name == name), None)
+
+    def _sketch_name(self, col: _Column, view: _View) -> Optional[str]:
+        """The measure name if this column is an HLL sketch (BYTES property with looker_loader.hll)"""
+        prop = self._property(col.node, col.prop)
+        values = prop.extension_values(EXT_HLL) if prop else []
+        if not values:
+            return None
+        if col.column.type.upper() != "BYTES":
+            raise GraphGenerationError(
+                f"{col.node}.{col.prop} has the {EXT_HLL} extension but is {col.column.type}, not BYTES")
+        if not re.fullmatch(r"[A-Za-z_]\w*", values[0]):
+            raise GraphGenerationError(f"{col.node}.{col.prop}: {EXT_HLL} must be a measure name, got {values[0]!r}")
+        return self._field_name(col.node, values[0], view.start)
+
     def database_table(self, view: _View) -> DatabaseTable:
         """The view's non-measure columns as a table, for the recipe mixer and lexicanum"""
         if view.name in self._tables:
@@ -232,7 +260,7 @@ class GraphLookmlGenerator:
         names = self._names(view)
         for col in self._columns_of(view):
             c = col.column
-            if c.is_measure:
+            if c.is_measure or self._sketch_name(col, view):
                 continue
             if (c.mode or "").upper() == "REPEATED":
                 logging.debug("Skipping %s: repeated graph columns aren't supported", c.name)
@@ -269,8 +297,11 @@ class GraphLookmlGenerator:
         """All graph measure field names, for collecting lexicanum entries"""
         if not self.views:
             self.plan()
-        return [self._names(v)[(c.node, c.prop)]
-                for v in self.views.values() for c in self._columns_of(v) if c.column.is_measure]
+        names = [self._names(v)[(c.node, c.prop)]
+                 for v in self.views.values() for c in self._columns_of(v) if c.column.is_measure]
+        names += [self._sketch_name(c, v) for v in self.views.values() for c in self._columns_of(v)
+                  if self._sketch_name(c, v)]
+        return names
 
     def _lex(self, name: str) -> dict:
         if self.lexicanum and name in self.lexicanum.root:
@@ -364,6 +395,29 @@ class GraphLookmlGenerator:
                 measure.pop("description", None)
             measures.append(measure)
             node_fields[col.node].append(name)
+            view.measure_refs[(col.node, col.prop)] = name
+
+        # HLL sketches: a merge measure over the BYTES column. Merging is a union, so rows a join
+        # duplicates don't inflate the count.
+        for col in self._columns_of(view):
+            name = self._sketch_name(col, view)
+            if not name:
+                continue
+            prop = self._property(col.node, col.prop)
+            measure = {
+                "name": name,
+                "type": "number",
+                "group_label": self._override(col.node).group_label or words(col.node),
+                "description": col.column.description or (prop.description if prop else None),
+                "value_format_name": "decimal_0",
+                "sql": f"HLL_COUNT.MERGE(${{TABLE}}.{col.column.name})",
+            }
+            measure.update({k: v for k, v in self._lex(name).items() if k in _LEX_MEASURE_KEYS})
+            if not cfg.include_descriptions:
+                measure.pop("description", None)
+            measures.append(measure)
+            node_fields[col.node].append(name)
+            view.measure_refs[(col.node, col.prop)] = name
 
         if view.start is not None:
             self._add_primary_key(view, dims, node_fields)
@@ -381,6 +435,74 @@ class GraphLookmlGenerator:
             lookml["extends__all"] = [view.extends]
         view.node_fields = node_fields
         view.lookml = lookml
+
+    def _derived_specs(self) -> List[Tuple[str, str, str, List[Tuple[str, str]]]]:
+        """[(declaring node, measure name, expression, [(node, property) it references])]"""
+        specs, seen = [], {}
+        for node in self.metadata.nodeTables:
+            for prop in node.properties:
+                for raw in prop.extension_values(EXT_DERIVED):
+                    where = f"{node.name}.{prop.name}"
+                    match = _DERIVED_SPEC.match(raw)
+                    if not match:
+                        raise GraphGenerationError(f"{where}: {EXT_DERIVED} must be '<name> = <expression>', got {raw!r}")
+                    name, expression = match.groups()
+                    if name in seen:
+                        raise GraphGenerationError(f"derived measure {name} is declared on {seen[name]} and {where}")
+                    seen[name] = where
+                    refs = [(n, p) for n, p in _DERIVED_REF.findall(expression)]
+                    if not refs:
+                        raise GraphGenerationError(f"derived measure {name} ({where}) references no {{Node.property}}")
+                    for ref_node, ref_prop in refs:
+                        if ref_node not in self._node_names:
+                            raise GraphGenerationError(f"derived measure {name} ({where}): unknown node {ref_node}")
+                        target = self._property(ref_node, ref_prop)
+                        if target is None:
+                            raise GraphGenerationError(
+                                f"derived measure {name} ({where}): {ref_node} has no property {ref_prop}")
+                        if not (target.is_measure or target.extension_values(EXT_HLL)):
+                            raise GraphGenerationError(
+                                f"derived measure {name} ({where}): {ref_node}.{ref_prop} is neither a graph "
+                                f"measure nor a sketch, so it can't be used outside an aggregate")
+                    specs.append((node.name, name, expression, refs))
+        return specs
+
+    def _add_derived_measures(self) -> None:
+        """Cross-node measures: one per root view that reaches every node the expression uses"""
+        for declaring, name, expression, refs in self._derived_specs():
+            placed = False
+            for view in self.views.values():
+                if view.start is None or not {n for n, _ in refs} <= set(view.all_nodes):
+                    continue
+                available = dict(view.measure_refs)
+                for base in view.extends:
+                    available.update(self.views[base].measure_refs)
+
+                def resolve(match: "re.Match") -> str:
+                    return "${" + available[(match.group(1), match.group(2))] + "}"
+
+                sql = _DERIVED_REF.sub(resolve, expression)
+                node = declaring if declaring in view.nodes else view.start
+                measure = {
+                    "name": name,
+                    "type": "number",
+                    "group_label": self._override(node).group_label or words(node),
+                    "sql": sql,
+                }
+                measure.update({k: v for k, v in self._lex(name).items() if k in _LEX_MEASURE_KEYS})
+                view.lookml.setdefault("measures", []).append(measure)
+                view.node_fields.setdefault(node, []).append(name)
+                for s in view.lookml.get("sets", []):
+                    if s["name"] == snake(node):
+                        s["fields"].append(name)
+                        break
+                else:
+                    view.lookml.setdefault("sets", []).append({"name": snake(node), "fields": [name]})
+                placed = True
+            if not placed:
+                raise GraphGenerationError(
+                    f"derived measure {name} uses {sorted({n for n, _ in refs})}, but no root view reaches all of "
+                    f"them. A query follows one join path: reach them from one start node, or drop the measure.")
 
     def _build_edge_view(self, edge: GraphEdgeTable) -> dict:
         """A plain view over an edge table of its own: hidden dimensions for its key and link columns"""
@@ -768,6 +890,7 @@ class GraphLookmlGenerator:
         for view in self.views.values():
             if view.start is not None:
                 self._build_view(view)
+        self._add_derived_measures()
         self._check_names()
         for edge in self._own_edges:
             self._build_edge_view(edge)

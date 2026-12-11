@@ -10,7 +10,7 @@ Both graph sources are BigQuery preview features, so unknown keys are allowed an
 """
 
 import json
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -43,6 +43,40 @@ class GraphProperty(_Lenient):
     @property
     def description(self) -> Optional[str]:
         return (self.info or {}).get("description")
+
+    @property
+    def extensions(self) -> List[Tuple[str, str]]:
+        """The property's OPTIONS(extensions=[(key, value), ...]) as (key, value) pairs, in order.
+
+        BigQuery's JSON shape for extensions isn't confirmed (preview feature), so this is the only
+        place that reads it: from `info.extensions` or a top-level `extensions`, as a list of
+        [key, value] pairs, of {"key", "value"} objects (also `_field_1`/`_field_2`, `k`/`v`),
+        or as one {key: value} object. Keys can repeat.
+        """
+        raw = (self.info or {}).get("extensions", self.model_extra.get("extensions") if self.model_extra else None)
+        if isinstance(raw, str):
+            try:
+                raw = json.loads(raw)
+            except ValueError:
+                return []
+        if isinstance(raw, dict):
+            raw = list(raw.items())
+        pairs: List[Tuple[str, str]] = []
+        for item in raw or []:
+            if isinstance(item, dict):
+                for kk, vk in (("key", "value"), ("_field_1", "_field_2"), ("k", "v")):
+                    if kk in item and vk in item:
+                        item = (item[kk], item[vk])
+                        break
+                else:
+                    continue
+            if isinstance(item, (list, tuple)) and len(item) == 2:
+                pairs.append((str(item[0]), str(item[1])))
+        return pairs
+
+    def extension_values(self, key: str) -> List[str]:
+        """Every value set for an extension key"""
+        return [v for k, v in self.extensions if k == key]
 
 
 class GraphLabel(_Lenient):
