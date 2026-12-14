@@ -224,8 +224,28 @@ class Recipe(BaseModel):
     filters: RecipeFilter
     dimension: Optional[LookerRecipeDimension] = None
 
+class MeasureRecipe(BaseModel):
+    """
+    A recipe for graph measures (AGG(), sketch and derived measures), matched on the measure's name.
+    - filters: regex_include / regex_exclude on the measure name
+    - measure: attributes to set on every matching measure (lexicanum still wins)
+    """
+
+    name: str
+    filters: RecipeFilter
+    measure: LookerDimension
+
+    @model_validator(mode="after")
+    def only_name_filters(self):
+        used = {k for k, v in self.filters.model_dump(exclude_none=True).items() if k != "is_nested"}
+        if not used or not used <= {"regex_include", "regex_exclude"}:
+            raise ValueError(f"measure recipe {self.name}: filters must be regex_include and/or regex_exclude")
+        return self
+
+
 class CookBook(BaseModel):
     """A cookbook of recipes"""
 
     # every recipe has a name
     recipes: List[Recipe]
+    measure_recipes: Optional[List[MeasureRecipe]] = None

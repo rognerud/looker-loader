@@ -192,6 +192,53 @@ def test_derived_measure_takes_lexicanum_attributes():
     assert rating["label"] == "Rating" and rating["value_format_name"] == "percent_1"
 
 
+PCT = "rating_pct = SAFE_DIVIDE({PlayViewing.total_playing_time_min}, {Asset.total_duration_min})"
+
+
+def _with_measure_recipes(raw, recipes, lex=None):
+    from looker_loader.models.lex import Lex
+    from looker_loader.models.recipe import MeasureRecipe
+    generator = make_generator(raw)
+    generator.mixer.cookbook.measure_recipes = [MeasureRecipe(**r) for r in recipes]
+    if lex:
+        generator.lexicanum = Lex(lex)
+        generator.mixer.lexicanum = generator.lexicanum
+    return {p: lkml.load(c) for p, c in generator.generate().items()}
+
+
+PCT_RECIPE = {"name": "pct", "filters": {"regex_include": "_pct$"}, "measure": {"value_format": "0.0%"}}
+
+
+def test_measure_recipe_formats_matching_derived_measures_only():
+    parsed = _with_measure_recipes(with_extensions("PlayViewing", "total_playing_time_min", (DERIVED, PCT)),
+                                   [PCT_RECIPE])
+    assert measure(parsed, "graph_play_viewing", "rating_pct")["value_format"] == "0.0%"
+    other = measure(parsed, "graph_play_viewing", "total_playing_time_min")
+    assert "value_format" not in other and other["value_format_name"]
+
+
+def test_measure_recipe_replaces_the_default_value_format_name():
+    recipe = {"name": "all", "filters": {"regex_include": "^total_playing_time_min$"},
+              "measure": {"value_format": "0.0%"}}
+    parsed = _with_measure_recipes(load_definition(), [recipe])
+    m = measure(parsed, "graph_play_viewing", "total_playing_time_min")
+    assert m["value_format"] == "0.0%" and "value_format_name" not in m
+
+
+def test_lexicanum_wins_over_a_measure_recipe():
+    parsed = _with_measure_recipes(with_extensions("PlayViewing", "total_playing_time_min", (DERIVED, PCT)),
+                                   [PCT_RECIPE], {"rating_pct": {"value_format_name": "percent_2"}})
+    m = measure(parsed, "graph_play_viewing", "rating_pct")
+    assert m["value_format_name"] == "percent_2" and "value_format" not in m
+
+
+def test_measure_recipe_rejects_filters_other_than_names():
+    import pytest
+    from looker_loader.models.recipe import MeasureRecipe
+    with pytest.raises(ValueError):
+        MeasureRecipe(name="x", filters={"types": ["number"]}, measure={"value_format": "0%"})
+
+
 def test_derived_measure_fails_when_no_root_view_reaches_all_its_nodes():
     spec = "mix = {ArticleDailyMetrics.total_views} + {PlayViewing.total_playing_time_min}"
     raw = with_extensions("PlayViewing", "total_playing_time_min", (DERIVED, spec))

@@ -319,3 +319,22 @@ recipes:
     dimension:
       hidden: true
 ```
+
+
+## Measure recipes (graphs)
+
+Graph measures (`AGG()`, sketch and derived measures) are not built from table fields, so `recipes` never
+reach them. `measure_recipes` match on the measure's name instead and set attributes on every match:
+
+```yaml
+measure_recipes:
+  - name: percentages
+    filters:
+      regex_include: _pct$     # only regex_include / regex_exclude are allowed
+    measure:
+      value_format: "0.0%"
+```
+
+Attributes: label, description, group_label, value_format_name, value_format, hidden, tags. Later recipes
+override earlier ones, and lexicanum overrides recipes. Setting `value_format` replaces a default
+`value_format_name` and the other way round.

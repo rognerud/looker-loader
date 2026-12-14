@@ -309,6 +309,40 @@ class GraphLookmlGenerator:
             return {k: ("yes" if v else "no") if isinstance(v, bool) else v for k, v in entry.items()}
         return {}
 
+    def _label_dimension(self, field: dict, node: str) -> None:
+        """Like the table loader: a dimension's group_label is whatever its recipe or lexicanum gives it,
+        with no default. A node override's group_label wins."""
+        explicit = self._override(node).group_label or self._lex(field["name"]).get("group_label")
+        if explicit:
+            field["group_label"] = explicit
+
+    def _apply_measure_attrs(self, measure: dict) -> None:
+        """Set a measure's recipe attributes (cookbook measure_recipes), then its lexicanum ones, which win.
+
+        value_format and value_format_name exclude each other: one set here replaces the other's default.
+        """
+        name = measure["name"]
+        formats = ("value_format", "value_format_name")
+
+        def layer(attrs: dict) -> None:
+            for key in formats:
+                if key in attrs:
+                    for other in formats:
+                        if other != key:
+                            measure.pop(other, None)
+            measure.update(attrs)
+
+        for recipe in getattr(self.mixer.cookbook, "measure_recipes", None) or []:
+            f = recipe.filters
+            if f.regex_include and not re.search(f.regex_include, name):
+                continue
+            if f.regex_exclude and re.search(f.regex_exclude, name):
+                continue
+            entry = recipe.measure.model_dump(exclude_none=True, mode="json")
+            layer({k: ("yes" if v else "no") if isinstance(v, bool) else v for k, v in entry.items()
+                   if k in _LEX_MEASURE_KEYS})
+        layer({k: v for k, v in self._lex(name).items() if k in _LEX_MEASURE_KEYS})
+
     def _build_view(self, view: _View) -> None:
         cfg = self.graph.config
         table = self.database_table(view)
@@ -346,12 +380,12 @@ class GraphLookmlGenerator:
         node_fields: Dict[str, List[str]] = {n: [] for n in view.nodes}
         for d in dims:
             node = node_of(d["name"])
-            d["group_label"] = group_label(d["name"], node)
+            self._label_dimension(d, node)
             self._own_group(d, node, view)
             node_fields[node].append(d["name"])
         for g in groups:
             node = node_of(g["name"])
-            g["group_label"] = group_label(g["name"], node)
+            self._label_dimension(g, node)
             self._own_group(g, node, view)
             node_fields[node].extend(f"{g['name']}_{tf}" for tf in g.get("timeframes", []))
         for m in measures:
@@ -390,7 +424,7 @@ class GraphLookmlGenerator:
                 "sql": f"AGG(${{TABLE}}.{c.name})",
             }
             measure["group_label"] = self._override(col.node).group_label or measure["group_label"]
-            measure.update({k: v for k, v in self._lex(name).items() if k in _LEX_MEASURE_KEYS})
+            self._apply_measure_attrs(measure)
             if not cfg.include_descriptions:
                 measure.pop("description", None)
             measures.append(measure)
@@ -412,7 +446,7 @@ class GraphLookmlGenerator:
                 "value_format_name": "decimal_0",
                 "sql": f"HLL_COUNT.MERGE(${{TABLE}}.{col.column.name})",
             }
-            measure.update({k: v for k, v in self._lex(name).items() if k in _LEX_MEASURE_KEYS})
+            self._apply_measure_attrs(measure)
             if not cfg.include_descriptions:
                 measure.pop("description", None)
             measures.append(measure)
@@ -489,7 +523,7 @@ class GraphLookmlGenerator:
                     "group_label": self._override(node).group_label or words(node),
                     "sql": sql,
                 }
-                measure.update({k: v for k, v in self._lex(name).items() if k in _LEX_MEASURE_KEYS})
+                self._apply_measure_attrs(measure)
                 view.lookml.setdefault("measures", []).append(measure)
                 view.node_fields.setdefault(node, []).append(name)
                 for s in view.lookml.get("sets", []):

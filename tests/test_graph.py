@@ -217,16 +217,9 @@ def test_struct_columns_become_one_field_per_subfield(generated):
     _, _, parsed = generated
     dims = {d["name"]: d for d in view(parsed, "graph_saga_instance")["dimensions"]}
     assert dims["assigned_members_member_id"]["sql"] == "${TABLE}.SagaInstance_assigned_members.member_id"
-    assert dims["assigned_members_type"]["group_label"] == "Saga Instance"
+    assert "group_label" not in dims["assigned_members_type"]
     assert dims["saga_story_assigned_members_member_id"]["sql"] == "${TABLE}.SagaStory_assigned_members.member_id"
     assert "assigned_members" not in dims
-
-
-def test_fields_grouped_by_node(generated):
-    _, _, parsed = generated
-    groups = {d["name"]: d["group_label"] for d in view(parsed, "graph_saga_instance")["dimensions"]}
-    assert groups["title"] == "Saga Instance"
-    assert groups["saga_story_title"] == "Saga Story"
 
 
 def test_reached_nodes_get_their_own_view_label(generated):
@@ -461,3 +454,12 @@ def test_listed_joins_leave_the_edge_out_of_other_explores():
     assert explore(after)["joins"] == explore(before)["joins"]
     includes = after["explores/newsroom_graph.explore.lkml"]["includes"]
     assert "/views/graph_contributes_to.view.lkml" not in includes
+
+
+def test_dimensions_only_have_the_group_label_their_recipe_gives(generated):
+    _, _, parsed = generated
+    v = view(parsed, "graph_saga_instance")
+    dims = {d["name"]: d for d in v["dimensions"]}
+    assert "group_label" not in dims["title"] and "group_label" not in dims["saga_story_title"]
+    assert {d["group_label"] for d in v["dimensions"] if "group_label" in d} <= {"Identifiers", "Duration"}
+    assert all(m.get("group_label") for m in v.get("measures", []))
