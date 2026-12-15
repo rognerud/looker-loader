@@ -284,3 +284,32 @@ def test_derived_measure_name_clash_fails():
     raw = with_extensions("PlayViewing", "total_playing_time_min", (DERIVED, spec))
     with pytest.raises(GraphGenerationError, match="defined twice"):
         generate(raw)
+
+
+# ---- hidden dimensions ---------------------------------------------------------------------
+
+HIDDEN = "looker_loader.hidden"
+
+
+def play_viewing_dimension(parsed, generator, sql):
+    for v in generator.views.values():
+        for d in view(parsed, v.name).get("dimensions", []):
+            if d.get("sql") == sql:
+                return d
+    return None
+
+
+@pytest.mark.parametrize("value", ["yes", "true", "YES"])
+def test_hidden_extension_hides_the_dimension(value):
+    generator, parsed = generate(with_extensions("PlayViewing", "user_id", (HIDDEN, value)))
+    assert play_viewing_dimension(parsed, generator, "${TABLE}.PlayViewing_user_id")["hidden"] == "yes"
+
+
+def test_dimension_is_visible_without_the_extension_or_with_no():
+    generator, parsed = generate(with_extensions("PlayViewing", "user_id", (HIDDEN, "no")))
+    assert "hidden" not in play_viewing_dimension(parsed, generator, "${TABLE}.PlayViewing_user_id")
+
+
+def test_hidden_extension_must_be_yes_or_no():
+    with pytest.raises(GraphGenerationError, match="must be yes or no"):
+        generate(with_extensions("PlayViewing", "user_id", (HIDDEN, "maybe")))

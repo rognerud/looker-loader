@@ -14,6 +14,8 @@ How the graph becomes LookML:
   `HLL_COUNT.MERGE` measure and no dimension. `looker_loader.derived` = `<name> = <expression>` on
   any property: a measure across nodes. `{Node.property}` in the expression is a graph measure or a
   sketch. It's added to every root view that reaches all of its nodes, and fails if none does.
+  `looker_loader.hidden` = `yes` on a property: its dimension (or dimension group) is `hidden: yes`
+  in Looker. For numbers that only feed measures (counts and sums behind a ratio).
 - Edge tables of their own (not a node's table, e.g. a many-to-many link) get a plain view over
   the table: GRAPH_EXPAND can't start from an edge, and doesn't follow such an edge from a node.
 - Explores: by default one per graph, named after it, based on the root view the most other root
@@ -79,6 +81,7 @@ def words(name: str) -> str:
 
 EXT_HLL = "looker_loader.hll"
 EXT_DERIVED = "looker_loader.derived"
+EXT_HIDDEN = "looker_loader.hidden"
 _DERIVED_SPEC = re.compile(r"^\s*([A-Za-z_]\w*)\s*=\s*(.+?)\s*$", re.DOTALL)
 _DERIVED_REF = re.compile(r"\{(\w+)\.(\w+)\}")
 
@@ -238,6 +241,17 @@ class GraphLookmlGenerator:
     def _property(self, node: str, name: str):
         return next((p for p in self.metadata.node(node).properties if p.name == name), None)
 
+    def _is_hidden(self, col: _Column) -> bool:
+        """True if the property has looker_loader.hidden = yes (or true)"""
+        prop = self._property(col.node, col.prop.split(".")[0])
+        values = prop.extension_values(EXT_HIDDEN) if prop else []
+        if not values:
+            return False
+        if values[0].lower() not in ("yes", "true", "no", "false"):
+            raise GraphGenerationError(
+                f"{col.node}.{col.prop}: {EXT_HIDDEN} must be yes or no, got {values[0]!r}")
+        return values[0].lower() in ("yes", "true")
+
     def _sketch_name(self, col: _Column, view: _View) -> Optional[str]:
         """The measure name if this column is an HLL sketch (BYTES property with looker_loader.hll)"""
         prop = self._property(col.node, col.prop)
@@ -393,6 +407,12 @@ class GraphLookmlGenerator:
             m["group_label"] = group_label(m["name"], node)
             self._own_group(m, node, view)
             node_fields[node].append(m["name"])
+
+        # looker_loader.hidden: hide the dimension of such a property.
+        for f in dims + groups:
+            for name, (sql, col) in sql_by_name.items():
+                if f.get("sql") == sql and self._is_hidden(col):
+                    f["hidden"] = "yes"
 
         # (node, property) -> ${view.ref}: a dimension's name, or a dimension group's _raw.
         for d in dims:
